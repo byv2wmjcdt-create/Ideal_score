@@ -1,0 +1,13 @@
+{
+  "name": "共通テスト 得点比較",
+  "short_name": "得点比較",
+  "description": "理想点・現在点・大問別得点・履歴を管理",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7fb",
+  "theme_color": "#f5eff9",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

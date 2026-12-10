@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5eff9">
+  <meta name="description" content="共通テストの理想点・現在点・大問別得点・履歴を管理するアプリ">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>共通テスト 得点比較</title>
+  <style>
+    :root{--bg:#faf7fb;--paper:#fff;--ink:#30283a;--muted:#817889;--line:#eee5f0;--purple:#9674b2;--purple2:#eee4f4;--beige:#cda987;--beige2:#f7ede4;--green:#39866a;--red:#b96c69;--shadow:0 5px 20px #60466c12}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f8f2fa,#fbf8f6 55%,#f8f4f8);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(88px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;padding:19px 4px 15px;gap:10px}h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.02em}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .card{background:#ffffffdf;border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:var(--shadow);margin-bottom:12px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{border-radius:15px;padding:13px;background:var(--purple2)}.scorebox.actual{background:var(--beige2)}.scorebox .label{font-size:12px;color:var(--muted);font-weight:700}.big{font-size:27px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}.small{font-size:11px;color:var(--muted)}
+    .meter{height:8px;background:#e9e3e9;border-radius:99px;overflow:hidden;margin-top:7px}.meter>span{display:block;height:100%;border-radius:99px;background:var(--purple)}.meter.actual>span{background:var(--beige)}
+    .tablehead,.subjectrow{display:grid;grid-template-columns:minmax(76px,.78fr) minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:center}.tablehead{font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 8px}.subjectrow{padding:10px 2px;border-top:1px solid #f1ebf2}.subjectname{font-size:13px;font-weight:700;overflow-wrap:anywhere}.cellscore{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}.cellscore em{font-size:10px;color:var(--muted);font-style:normal;font-weight:500}.subjectrow .meter{margin-top:5px;height:7px}
+    .rankrow{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #f1ebf2;font-size:13px}.ranknum{background:var(--beige2);border-radius:8px;text-align:center;padding:3px;font-weight:800}.gapneg{color:var(--red);font-weight:800;font-variant-numeric:tabular-nums}.gappos{color:var(--green);font-weight:800}
+    .tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fffdfbf0;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);max-width:760px;margin:auto}.tab{border:0;background:none;color:#948a99;font-size:10px;font-weight:700;padding:5px 2px}.tab .ico{display:block;font-size:20px;margin-bottom:2px}.tab.active{color:var(--purple)}
+    .btn{border:0;border-radius:12px;background:var(--purple);color:white;padding:11px 15px;font-weight:750}.btn.secondary{background:var(--purple2);color:#654d79}.btn.ghost{background:white;color:var(--muted);border:1px solid var(--line)}.btn.danger{background:#f8e9e8;color:#9b5551}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1}
+    .field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:11px;color:var(--muted);font-weight:700}.field input,.field select,.inlineinput{width:100%;min-width:0;border:1px solid #e6dce9;border-radius:10px;background:#fff;padding:9px;color:var(--ink);outline:none}.field input:focus,.inlineinput:focus{border-color:var(--purple)}
+    .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rangegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rangebox{background:#faf7fb;border:1px solid var(--line);border-radius:14px;padding:11px}.rangebox.actual{background:#fdf8f3}.rangebox .rangevalue{font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.rangebox input[type=range]{width:100%;accent-color:var(--purple);margin:8px 0 2px}.rangebox.actual input{accent-color:var(--beige)}
+    .sectiontitle{font-weight:800;margin:17px 2px 9px}.unitcard{border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;background:#fff}.unitcardhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}.select{border:1px solid #e6dce9;border-radius:10px;padding:10px;background:white;color:var(--ink);width:100%}
+    .settinggroup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:12px}.settingrow{display:grid;grid-template-columns:minmax(0,1fr) 82px 34px;gap:7px;align-items:center;margin:8px 0}.settingrow input{min-width:0;width:100%;padding:8px;border:1px solid #e6dce9;border-radius:9px}.remove{border:0;border-radius:9px;background:#f5eaf4;color:#8c6a9c;height:34px;font-size:18px}.historyitem{padding:13px 0;border-top:1px solid var(--line)}.historytop{display:flex;justify-content:space-between;gap:8px}.historyname{font-weight:800}.historymeta{font-size:11px;color:var(--muted)}.historyscore{font-size:22px;font-weight:800;margin-top:5px}.empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:13px}.notice{background:#f5eff8;border-radius:12px;padding:11px;font-size:12px;color:#6f5b7d;line-height:1.6}
+    .hidden{display:none!important}.right{text-align:right}.pill{font-size:10px;border-radius:99px;background:#f3edf5;padding:4px 8px;color:#806b8e}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detailbox{background:#faf7fb;border-radius:12px;padding:10px}.detailbox b{font-size:18px}.detailrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
+    @media(min-width:620px){.app{padding-left:22px;padding-right:22px}.subjectrow{padding:12px 5px}.card{padding:18px}.big{font-size:31px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div><h1>✦ 共通テスト 得点比較</h1><div class="sub" id="pageSub">理想と現在の点数を見える化</div></div><span class="pill" id="totalBadge">1000点満点</span></header>
+  <main>
+    <section id="page-overview">
+      <div class="card">
+        <div class="summary">
+          <div class="scorebox"><div class="label">理想の目標点数</div><div class="big" id="idealTotal">0</div><div class="small" id="idealRate">/ 1000点</div><div class="meter"><span id="idealMeter"></span></div></div>
+          <div class="scorebox actual"><div class="label">現在の実際の点数</div><div class="big" id="actualTotal">0</div><div class="small" id="actualRate">/ 1000点</div><div class="meter actual"><span id="actualMeter"></span></div></div>
+        </div>
+        <div class="twocol" style="margin-top:12px"><div class="small">理想との差</div><div class="right" id="overallGap" style="font-weight:800"></div></div>
+      </div>
+      <div class="card">
+        <div class="tablehead"><div>教科</div><div>理想</div><div>現在</div></div>
+        <div id="subjectRows"></div>
+      </div>
+      <div class="card"><h2>🏆 理想との点差ランキング</h2><div class="small" style="margin-bottom:8px">現在 − 理想。マイナスが大きい教科から表示</div><div id="ranking"></div></div>
+    </section>
+
+    <section id="page-units" class="hidden">
+      <div class="card">
+        <h2>大問・単元別 得点比較</h2>
+        <select class="select" id="unitSubjectSelect" aria-label="教科を選択"></select>
+        <div class="summary" style="margin-top:12px">
+          <div class="scorebox"><div class="label">理想</div><div class="big" id="unitIdealTotal">0</div><div class="small" id="unitIdealMax"></div></div>
+          <div class="scorebox actual"><div class="label">現在</div><div class="big" id="unitActualTotal">0</div><div class="small" id="unitActualMax"></div></div>
+        </div>
+      </div>
+      <div id="unitRows"></div>
+      <div class="notice">大問別の点数は、全体の教科別得点とは独立して管理されます。必要に応じて両方を入力してください。</div>
+    </section>
+
+    <section id="page-history" class="hidden">
+      <div class="card">
+        <h2>履歴を保存</h2>
+        <div class="field"><label for="historyName">履歴の名前（任意）</label><input id="historyName" placeholder="例：第2回全統模試"></div>
+        <button class="btn" id="saveHistory" style="width:100%;margin-top:10px">＋ この時点の点数を履歴に保存</button>
+        <div class="small" style="margin-top:8px">保存時の年月日・理想点・現在点・教科と大問の設定を記録します。</div>
+      </div>
+      <div class="card"><h2>保存した履歴</h2><div id="historyList"></div></div>
+    </section>
+
+    <section id="page-settings" class="hidden">
+      <div class="card">
+        <h2>全体の教科設定</h2>
+        <div class="small">教科名・満点を変更できます。追加・削除も可能です。</div>
+        <div id="subjectSettings"></div>
+        <button class="btn secondary" id="addSubject" style="width:100%;margin-top:8px">＋ 教科を追加</button>
+      </div>
+      <div class="card">
+        <h2>大問・単元の設定</h2>
+        <div class="field"><label for="settingsSubjectSelect">教科を選択</label><select class="select" id="settingsSubjectSelect"></select></div>
+        <div id="unitSettings" style="margin-top:12px"></div>
+        <button class="btn secondary" id="addUnit" style="width:100%;margin-top:8px">＋ 大問・単元を追加</button>
+      </div>
+      <div class="notice">設定を変更すると入力中のデータに反映されます。過去に保存した履歴の内容は変更されません。</div>
+    </section>
+  </main>
+</div>
+<nav class="tabs" aria-label="ページ切り替え">
+  <button class="tab active" data-page="overview"><span class="ico">⌂</span>全体比較</button>
+  <button class="tab" data-page="units"><span class="ico">▥</span>大問別比較</button>
+  <button class="tab" data-page="history"><span class="ico">◷</span>履歴</button>
+  <button class="tab" data-page="settings"><span class="ico">⚙</span>設定</button>
+</nav>
+<script>
+(()=>{
+const KEY='kyotsu_score_app_v1';
+const defaults={
+ subjects:[
+  {id:'s1',name:'現代文',max:110,ideal:90,actual:75},
+  {id:'s2',name:'古文',max:45,ideal:30,actual:25},
+  {id:'s3',name:'漢文',max:45,ideal:30,actual:30},
+  {id:'s4',name:'数学①',max:100,ideal:70,actual:55},
+  {id:'s5',name:'数学②',max:100,ideal:65,actual:50},
+  {id:'s6',name:'リーディング',max:100,ideal:75,actual:65},
+  {id:'s7',name:'リスニング',max:100,ideal:75,actual:70},
+  {id:'s8',name:'物理',max:100,ideal:70,actual:55},
+  {id:'s9',name:'化学',max:100,ideal:65,actual:50},
+  {id:'s10',name:'政治経済',max:100,ideal:80,actual:65},
+  {id:'s11',name:'情報',max:100,ideal:80,actual:70}
+ ],
+ units:{
+  s1:[{name:'評論',max:45,ideal:36,actual:30},{name:'物語',max:45,ideal:36,actual:30},{name:'実用',max:20,ideal:16,actual:15}],
+  s2:[{name:'古文',max:45,ideal:30,actual:25}],
+  s3:[{name:'漢文',max:45,ideal:30,actual:30}]
+ },history:[],nextHistory:1
+};
+let state=load(),currentPage='overview';
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.subjects))return {...clone(defaults),...x,units:x.units||{},history:x.history||[]}}catch(e){}return clone(defaults)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sum(key){return state.subjects.reduce((a,s)=>a+(Number(s[key])||0),0)}
+function maxTotal(){return state.subjects.reduce((a,s)=>a+(Number(s.max)||0),0)}
+function pct(n,m){return m>0?Math.max(0,Math.min(100,n/m*100)):0}
+function fmtGap(n){return (n>0?'+':'')+n+'点'}
+function setPage(p){currentPage=p;document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+p));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('pageSub').textContent=({overview:'理想と現在の点数を見える化',units:'教科ごとの大問・単元を比較',history:'保存した過去の得点を確認',settings:'教科・大問・満点を編集'})[p];render()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+function renderOverview(){
+ const im=sum('ideal'),ac=sum('actual'),mx=maxTotal();
+ document.getElementById('totalBadge').textContent=mx+'点満点';
+ document.getElementById('idealTotal').textContent=im;document.getElementById('actualTotal').textContent=ac;
+ document.getElementById('idealRate').textContent=`/ ${mx}点（${pct(im,mx).toFixed(1)}%）`;
+ document.getElementById('actualRate').textContent=`/ ${mx}点（${pct(ac,mx).toFixed(1)}%）`;
+ document.getElementById('idealMeter').style.width=pct(im,mx)+'%';document.getElementById('actualMeter').style.width=pct(ac,mx)+'%';
+ const gap=ac-im,el=document.getElementById('overallGap');el.textContent=fmtGap(gap);el.className=gap<0?'right gapneg':'right gappos';
+ document.getElementById('subjectRows').innerHTML=state.subjects.map(s=>`<div class="subjectrow">
+ <div class="subjectname">${esc(s.name)}</div>
+ <div><div class="cellscore">${s.ideal}<em> / ${s.max}</em></div><div class="meter"><span style="width:${pct(s.ideal,s.max)}%"></span></div><input aria-label="${esc(s.name)} 理想点" type="range" min="0" max="${s.max}" value="${s.ideal}" data-score-id="${s.id}" data-score-key="ideal" style="width:100%;accent-color:var(--purple);margin:6px 0 0"></div>
+ <div><div class="cellscore">${s.actual}<em> / ${s.max}</em></div><div class="meter actual"><span style="width:${pct(s.actual,s.max)}%"></span></div><input aria-label="${esc(s.name)} 現在点" type="range" min="0" max="${s.max}" value="${s.actual}" data-score-id="${s.id}" data-score-key="actual" style="width:100%;accent-color:var(--beige);margin:6px 0 0"></div>
+ </div>`).join('');
+ const ranked=state.subjects.map(s=>({...s,gap:Number(s.actual)-Number(s.ideal)})).sort((a,b)=>a.gap-b.gap);
+ document.getElementById('ranking').innerHTML=ranked.length?ranked.map((s,i)=>`<div class="rankrow"><div class="ranknum">${i+1}</div><div>${esc(s.name)}</div><div class="${s.gap<0?'gapneg':'gappos'}">${fmtGap(s.gap)}</div></div>`).join(''):'<div class="empty">教科がありません</div>';
+ document.querySelectorAll('[data-score-id]').forEach(input=>input.addEventListener('input',()=>{const subject=state.subjects.find(x=>x.id===input.dataset.scoreId);if(!subject)return;subject[input.dataset.scoreKey]=Number(input.value);persist();renderOverview()}));
+}
+function fillSelect(id,selected){const el=document.getElementById(id),old=selected||el.value;el.innerHTML=state.subjects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');if(state.subjects.some(s=>s.id===old))el.value=old}
+function renderUnits(){
+ fillSelect('unitSubjectSelect',document.getElementById('unitSubjectSelect').value);
+ const id=document.getElementById('unitSubjectSelect').value,s=state.subjects.find(x=>x.id===id),arr=state.units[id]||[];
+ const im=arr.reduce((a,u)=>a+Number(u.ideal||0),0),ac=arr.reduce((a,u)=>a+Number(u.actual||0),0),mx=arr.reduce((a,u)=>a+Number(u.max||0),0);
+ document.getElementById('unitIdealTotal').textContent=im;document.getElementById('unitActualTotal').textContent=ac;
+ document.getElementById('unitIdealMax').textContent='/ '+mx+'点';document.getElementById('unitActualMax').textContent='/ '+mx+'点';
+ document.getElementById('unitRows').innerHTML=arr.length?arr.map((u,i)=>`<div class="unitcard"><div class="unitcardhead"><b>${esc(u.name)}</b><span class="pill">${u.max}点満点</span></div><div class="rangegrid">
+ <div class="rangebox"><div class="small">理想の目標点数</div><div class="rangevalue">${u.ideal} <span class="small">/ ${u.max}</span></div><input type="range" min="0" max="${u.max}" value="${u.ideal}" data-unit="${i}" data-key="ideal"></div>
+ <div class="rangebox actual"><div class="small">現在の実際の点数</div><div class="rangevalue">${u.actual} <span class="small">/ ${u.max}</span></div><input type="range" min="0" max="${u.max}" value="${u.actual}" data-unit="${i}" data-key="actual"></div>
+ </div></div>`).join(''):'<div class="card empty">この教科には大問・単元が設定されていません。設定ページから追加できます。</div>';
+ document.querySelectorAll('[data-unit]').forEach(input=>input.addEventListener('input',()=>{const u=state.units[id][Number(input.dataset.unit)];u[input.dataset.key]=Number(input.value);persist();renderUnits()}));
+}
+function renderSubjectSettings(){
+ document.getElementById('subjectSettings').innerHTML=state.subjects.map((s,i)=>`<div class="settingrow"><input aria-label="教科名" data-subject="${i}" data-key="name" value="${esc(s.name)}"><input aria-label="満点" type="number" min="1" max="10000" data-subject="${i}" data-key="max" value="${s.max}"><button class="remove" data-remove-subject="${i}" aria-label="削除">−</button></div>`).join('')||'<div class="empty">教科がありません</div>';
+ document.querySelectorAll('[data-subject]').forEach(el=>el.addEventListener('change',()=>{const s=state.subjects[Number(el.dataset.subject)],k=el.dataset.key;if(k==='name')s.name=el.value.trim()||'未設定';else{const n=Math.max(1,Number(el.value)||1);s.max=n;s.ideal=Math.min(s.ideal,n);s.actual=Math.min(s.actual,n)}persist();render()}));
+ document.querySelectorAll('[data-remove-subject]').forEach(b=>b.addEventListener('click',()=>{const s=state.subjects[Number(b.dataset.removeSubject)];if(!confirm(`「${s.name}」を削除しますか？`))return;state.subjects.splice(Number(b.dataset.removeSubject),1);delete state.units[s.id];persist();render()}));
+}
+function renderUnitSettings(){
+ fillSelect('settingsSubjectSelect',document.getElementById('settingsSubjectSelect').value);
+ const id=document.getElementById('settingsSubjectSelect').value,arr=state.units[id]||[];
+ document.getElementById('unitSettings').innerHTML=arr.map((u,i)=>`<div class="settingrow"><input aria-label="単元名" data-u="${i}" data-key="name" value="${esc(u.name)}"><input aria-label="満点" type="number" min="1" data-u="${i}" data-key="max" value="${u.max}"><button class="remove" data-remove-unit="${i}">−</button></div>`).join('')||'<div class="empty">大問・単元がありません</div>';
+ document.querySelectorAll('[data-u]').forEach(el=>el.addEventListener('change',()=>{const u=state.units[id][Number(el.dataset.u)],k=el.dataset.key;if(k==='name')u.name=el.value.trim()||'未設定';else{u.max=Math.max(1,Number(el.value)||1);u.ideal=Math.min(u.ideal,u.max);u.actual=Math.min(u.actual,u.max)}persist();render()}));
+ document.querySelectorAll('[data-remove-unit]').forEach(b=>b.addEventListener('click',()=>{state.units[id].splice(Number(b.dataset.removeUnit),1);persist();render()}));
+}
+function renderHistory(){
+ const el=document.getElementById('historyList'),h=[...state.history].reverse();
+ el.innerHTML=h.length?h.map(x=>`<div class="historyitem"><div class="historytop"><div><div class="historyname">#${String(x.number).padStart(3,'0')}　${esc(x.name||'名称なし')}</div><div class="historymeta">${esc(x.date)}</div></div><button class="btn ghost" data-open-history="${x.id}">詳細</button></div><div class="historyscore">${x.actualTotal} <span class="small">/ ${x.maxTotal}点</span></div><div class="historymeta">理想 ${x.idealTotal}点　・　点差 ${fmtGap(x.actualTotal-x.idealTotal)}</div></div>`).join(''):'<div class="empty">まだ履歴はありません。模試や演習の点数を保存してみよう。</div>';
+ document.querySelectorAll('[data-open-history]').forEach(b=>b.addEventListener('click',()=>showHistory(b.dataset.openHistory)));
+}
+function showHistory(id){
+ const h=state.history.find(x=>x.id===id);if(!h)return;
+ const lines=h.subjects.map(s=>`<div class="detailrow"><b>${esc(s.name)}</b><span>理想 ${s.ideal}/${s.max}</span><span>現在 ${s.actual}/${s.max}</span></div>`).join('');
+ const units=Object.entries(h.units||{}).map(([sid,arr])=>{const sub=h.subjects.find(s=>s.id===sid);return arr.length?`<h3 style="margin-top:13px">${esc(sub?.name||'教科')}</h3>`+arr.map(u=>`<div class="detailrow"><b>${esc(u.name)}</b><span>理想 ${u.ideal}/${u.max}</span><span>現在 ${u.actual}/${u.max}</span></div>`).join(''):''}).join('');
+ const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;background:#21182b88;z-index:20;display:grid;place-items:center;padding:16px';
+ overlay.innerHTML=`<div style="background:#fff;border-radius:20px;padding:18px;max-width:560px;width:100%;max-height:85dvh;overflow:auto"><div class="historytop"><h2>#${String(h.number).padStart(3,'0')}　${esc(h.name||'名称なし')}</h2><button class="btn ghost" id="closeDetail">閉じる</button></div><div class="small">${esc(h.date)}</div><div class="detailgrid" style="margin:13px 0"><div class="detailbox">理想<br><b>${h.idealTotal}/${h.maxTotal}</b></div><div class="detailbox">現在<br><b>${h.actualTotal}/${h.maxTotal}</b></div></div><h3>教科別</h3>${lines}<h3 style="margin-top:15px">大問・単元別</h3>${units||'<div class="small">大問データなし</div>'}<div class="btnrow" style="margin-top:16px"><button class="btn secondary" id="renameHistory">名前を変更</button><button class="btn danger" id="deleteHistory">履歴を削除</button></div></div>`;
+ document.body.appendChild(overlay);overlay.querySelector('#closeDetail').onclick=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+ overlay.querySelector('#renameHistory').onclick=()=>{const name=prompt('新しい履歴名',h.name||'');if(name!==null){h.name=name.trim();persist();overlay.remove();renderHistory()}};
+ overlay.querySelector('#deleteHistory').onclick=()=>{if(confirm('この履歴を削除しますか？')){state.history=state.history.filter(x=>x.id!==id);persist();overlay.remove();renderHistory()}};
+}
+function render(){renderOverview();renderUnits();renderSubjectSettings();renderUnitSettings();renderHistory()}
+document.getElementById('unitSubjectSelect').addEventListener('change',renderUnits);
+document.getElementById('settingsSubjectSelect').addEventListener('change',renderUnitSettings);
+document.getElementById('addSubject').addEventListener('click',()=>{const id='s'+Date.now();state.subjects.push({id,name:'新しい教科',max:100,ideal:0,actual:0});state.units[id]=[];persist();render();});
+document.getElementById('addUnit').addEventListener('click',()=>{const id=document.getElementById('settingsSubjectSelect').value;if(!id)return;if(!state.units[id])state.units[id]=[];state.units[id].push({name:'新しい大問',max:10,ideal:0,actual:0});persist();render();});
+document.getElementById('saveHistory').addEventListener('click',()=>{
+ const name=document.getElementById('historyName').value.trim(),date=new Date(),dateText=`${date.getFullYear()}/${String(date.getMonth()+1).padStart(2,'0')}/${String(date.getDate()).padStart(2,'0')}`;
+ const subjects=clone(state.subjects),units=clone(state.units);
+ state.history.push({id:'h'+Date.now(),number:state.nextHistory++,name,date:dateText,createdAt:date.toISOString(),subjects,units,idealTotal:sum('ideal'),actualTotal:sum('actual'),maxTotal:maxTotal()});
+ persist();document.getElementById('historyName').value='';renderHistory();alert('履歴を保存しました！');
+});
+render();setPage('overview');
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
